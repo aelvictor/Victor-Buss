@@ -109,7 +109,6 @@ void VictorBussProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::
         comp.setRatio (get (VBu::ratio));
         comp.setAttack (get (VBu::attack));
         comp.setRelease (get (VBu::release));
-        comp.setKnee (6.0f);
 
         comp.process (ctx);
 
