@@ -11,15 +11,15 @@ namespace
         bool  sidechain, scOn;
     };
 
-    // Attack en ms, release en ms; threshold en dB; ratio como relación (1 a 10)
+    // Init, Mezcla suave, Pegada de rock, Master comercial, Pop brillante, Glue
     const Preset kPresets[] =
     {
         { "Init",            0.0f, -12.0f, 2.0f, 10.0f, 150.0f, 2.0f, 1.00f, 0.0f, false, false },
         { "Mezcla suave",    0.0f,  -8.0f, 2.0f, 30.0f, 300.0f, 2.0f, 0.80f, 0.0f, true,  true  },
-        { "Pegada de rock",  0.0f, -10.0f, 4.0f, 15.0f, 200.0f, 4.0f, 0.90f, 0.0f, true,  true  },
-        { "Batería",         0.0f,  -9.0f, 4.0f,  5.0f, 120.0f, 3.0f, 1.00f, 0.0f, true,  true  },
-        { "Pop brillante",   0.0f, -10.0f, 3.0f, 20.0f, 180.0f, 3.0f, 0.85f, 0.0f, true,  true  },
-        { "Glue",            0.0f,  -6.0f, 2.5f, 25.0f, 250.0f, 2.5f, 0.70f, 0.0f, true,  true  }
+        { "Pegada de rock",  0.0f, -10.0f, 4.0f, 15.0f, 200.0f, 4.0f, 0.90f, 0.0f, false, true  },
+        { "Master comercial", 0.0f,  -7.0f, 2.5f, 20.0f, 180.0f, 3.0f, 0.85f, 1.0f, false, true  },
+        { "Pop brillante",   0.0f, -10.0f, 3.0f, 20.0f, 180.0f, 3.0f, 0.85f, 0.0f, false, true  },
+        { "Glue",            0.0f,  -6.0f, 2.5f, 25.0f, 250.0f, 2.5f, 0.70f, 0.0f, false, true  }
     };
 
     constexpr int kNumPresets = (int) (sizeof (kPresets) / sizeof (kPresets[0]));
@@ -100,7 +100,6 @@ void VictorBussProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::
     trimGain.process (ctx);
 
     // --- Compresor de bus ---
-    // Guardamos la señal seca para la mezcla paralela
     juce::AudioBuffer<float> dry (buffer);
 
     if (get (VBu::scOn) > 0.5f)
@@ -112,18 +111,12 @@ void VictorBussProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::
 
         comp.process (ctx);
 
-        // Reducción de ganancia aproximada para el medidor
-        gainRed.store (juce::Decibels::gainToDecibels (
-            juce::jmax (0.0001f, buffer.getMagnitude (0, 0, n) / juce::jmax (0.0001f, dry.getMagnitude (0, 0, n)))));
-
         makeupGain.setGainDecibels (get (VBu::makeup));
         makeupGain.process (ctx);
     }
 
     // --- Mezcla paralela ---
     const float wet = get (VBu::mix);
-    for (int ch = 0; ch < buffer.getNumChannels(); ++ch)
-        buffer.applyGain (ch, 0, n, 1.0f);
     for (int ch = 0; ch < buffer.getNumChannels(); ++ch)
     {
         auto* out = buffer.getWritePointer (ch);
