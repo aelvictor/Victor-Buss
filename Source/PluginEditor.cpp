@@ -53,6 +53,25 @@ void VictorBussLookAndFeel::drawLinearSlider (juce::Graphics& g, int x, int y, i
     g.drawHorizontalLine ((int) pos, cx - capW * 0.4f, cx + capW * 0.4f);
 }
 
+void VictorBussLookAndFeel::drawRotarySlider (juce::Graphics& g, int x, int y, int w, int h,
+                                              float pos, float startA, float endA, juce::Slider&)
+{
+    auto b = juce::Rectangle<float> ((float) x, (float) y, (float) w, (float) h).reduced (4.0f);
+    const auto c = b.getCentre();
+    const float r = juce::jmin (b.getWidth(), b.getHeight()) * 0.5f;
+
+    g.setColour (kSlot);
+    g.fillEllipse (b);
+
+    juce::Path value;
+    value.addCentredArc (c.x, c.y, r, r, 0.0f, startA, pos, true);
+    g.setColour (kGreen);
+    g.strokePath (value, juce::PathStrokeType (2.5f));
+
+    g.setColour (kCream);
+    g.drawLine (c.x, c.y, c.x + std::sin (pos) * r * 0.7f, c.y - std::cos (pos) * r * 0.7f, 2.5f);
+}
+
 void VictorBussLookAndFeel::drawButtonBackground (juce::Graphics& g, juce::Button& button,
                                                   const juce::Colour&, bool, bool)
 {
