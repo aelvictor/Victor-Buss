@@ -2,7 +2,7 @@
 
 namespace
 {
-    const juce::Colour kBg     (0xff1a1a1c);
+    const juce::Colour kBg     (0xff1c1d20);
     const juce::Colour kPanel  (0xff26262a);
     const juce::Colour kCream  (0xffe8e2d0);
     const juce::Colour kRed    (0xffc8402c);
@@ -53,25 +53,6 @@ void VictorBussLookAndFeel::drawLinearSlider (juce::Graphics& g, int x, int y, i
     g.drawHorizontalLine ((int) pos, cx - capW * 0.4f, cx + capW * 0.4f);
 }
 
-void VictorBussLookAndFeel::drawRotarySlider (juce::Graphics& g, int x, int y, int w, int h,
-                                              float pos, float startA, float endA, juce::Slider&)
-{
-    auto b = juce::Rectangle<float> ((float) x, (float) y, (float) w, (float) h).reduced (4.0f);
-    const auto c = b.getCentre();
-    const float r = juce::jmin (b.getWidth(), b.getHeight()) * 0.5f;
-
-    g.setColour (kSlot);
-    g.fillEllipse (b);
-
-    juce::Path value;
-    value.addCentredArc (c.x, c.y, r, r, 0.0f, startA, pos, true);
-    g.setColour (kGreen);
-    g.strokePath (value, juce::PathStrokeType (2.5f));
-
-    g.setColour (kCream);
-    g.drawLine (c.x, c.y, c.x + std::sin (pos) * r * 0.7f, c.y - std::cos (pos) * r * 0.7f, 2.5f);
-}
-
 void VictorBussLookAndFeel::drawButtonBackground (juce::Graphics& g, juce::Button& button,
                                                   const juce::Colour&, bool, bool)
 {
@@ -101,7 +82,7 @@ VictorBussEditor::VictorBussEditor (VictorBussProcessor& p)
     setSize (920, 560);
 
     presetBox.addItemList (juce::StringArray { "Init", "Mezcla suave", "Pegada de rock",
-                                               "Batería", "Pop brillante", "Glue" }, 1);
+                                               "Master comercial", "Pop brillante", "Glue" }, 1);
     presetBox.setSelectedItemIndex (0, juce::dontSendNotification);
     presetBox.onChange = [this] { proc.applyPreset (presetBox.getSelectedItemIndex()); };
     addAndMakeVisible (presetBox);
@@ -135,7 +116,6 @@ VictorBussEditor::VictorBussEditor (VictorBussProcessor& p)
     };
     setupButton (bypassBtn, VBu::bypass);
     setupButton (compBtn,   VBu::scOn);
-    setupButton (scBtn,     VBu::sidechain);
 
     startTimerHz (30);
 }
@@ -165,30 +145,32 @@ void VictorBussEditor::paint (juce::Graphics& g)
 
     g.setColour (kCream);
     g.setFont (juce::Font (juce::FontOptions ("Georgia", 32.0f, juce::Font::italic)));
-    g.drawText ("Victor Buss", 30, 16, 400, 50, juce::Justification::centredLeft);
+    g.drawText ("Victor Master", 30, 16, 400, 50, juce::Justification::centredLeft);
 
     drawMeter (g, { 40.0f,  180.0f, 14.0f, 240.0f }, inDisplay);
     drawMeter (g, { 745.0f, 180.0f, 30.0f, 240.0f }, outDisplay);
 
     g.setColour (kCream);
     g.setFont (juce::Font (juce::FontOptions (11.0f, juce::Font::bold)));
-    g.drawText ("TRIM",       20,  465, 130, 18, juce::Justification::centred);
-    g.drawText ("SALIDA",     720, 465, 180, 18, juce::Justification::centred);
-    g.drawText ("UMBRAL",     190, 465,  60, 18, juce::Justification::centred);
-    g.drawText ("RATIO",      255, 465,  60, 18, juce::Justification::centred);
-    g.drawText ("ATAQUE",     320, 465,  60, 18, juce::Justification::centred);
-    g.drawText ("RELEASE",    385, 465,  60, 18, juce::Justification::centred);
-    g.drawText ("MAKE-UP",    450, 465,  60, 18, juce::Justification::centred);
-    g.drawText ("MIX",        515, 465,  60, 18, juce::Justification::centred);
+    g.drawText ("TRIM",     20,  465, 130, 18, juce::Justification::centred);
+    g.drawText ("UMBRAL",  190,  465,  60, 18, juce::Justification::centred);
+    g.drawText ("RATIO",   255,  465,  60, 18, juce::Justification::centred);
+    g.drawText ("ATAQUE",  320,  465,  60, 18, juce::Justification::centred);
+    g.drawText ("RELEASE", 385,  465,  60, 18, juce::Justification::centred);
+    g.drawText ("MAKE-UP", 450,  465,  60, 18, juce::Justification::centred);
+    g.drawText ("MIX",     515,  465,  60, 18, juce::Justification::centred);
+    g.drawText ("SALIDA",  720,  465, 180, 18, juce::Justification::centred);
 }
 
 void VictorBussEditor::resized()
 {
-    presetBox.setBounds (420, 22, 160, 28);
-    saveBtn.setBounds   (600, 22, 60, 28);
-    loadBtn.setBounds   (666, 22, 60, 28);
+    presetBox.setBounds (418, 80, 200, 28);
+    saveBtn.setBounds   (638, 80, 60, 28);
+    loadBtn.setBounds   (704, 80, 60, 28);
 
     trimFader.setBounds (70, 170, 30, 260);
+
+    compBtn.setBounds (195, 120, 90, 28);
 
     thresholdFader.setBounds (205, 170, 30, 260);
     ratioFader.setBounds     (270, 170, 30, 260);
@@ -199,9 +181,7 @@ void VictorBussEditor::resized()
 
     outputFader.setBounds (780, 200, 30, 240);
 
-    bypassBtn.setBounds (740, 100, 150, 28);
-    compBtn.setBounds   (195, 120, 90, 28);
-    scBtn.setBounds     (300, 120, 110, 28);
+    bypassBtn.setBounds (740, 170, 140, 28);
 }
 
 //==============================================================================
@@ -209,7 +189,7 @@ void VictorBussEditor::saveState()
 {
     chooser = std::make_unique<juce::FileChooser> ("Guardar preset",
         juce::File::getSpecialLocation (juce::File::userDocumentsDirectory)
-            .getChildFile ("Victor Buss.vapreset"), "*.vapreset");
+            .getChildFile ("Victor Master.vapreset"), "*.vapreset");
 
     chooser->launchAsync (juce::FileBrowserComponent::saveMode
                           | juce::FileBrowserComponent::warnAboutOverwriting,
